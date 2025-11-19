@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>金山公主的考验 — 朗读版</title>
+<style>
+  body {
+    font-family: "楷体", "KaiTi", sans-serif;
+    background: url('https://png.pngtree.com/background/20230412/original/pngtree-cartoon-house-building-house-trees-picture-image_2395321.jpg') center/cover no-repeat fixed;
+    padding: 20px;
+    font-size: 32px;
+    line-height: 1.9;
+    color: #000;
+  }
+  #container {
+    background: rgba(255,255,255,0.85);
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 900px;
+    margin: auto;
+  }
+  .sentence {
+    padding: 14px 20px;
+    margin: 14px 0;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: transform 0.45s ease, opacity 0.45s ease, background 0.3s;
+  }
+  .sentence.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .sentence.active {
+    background: #ffe6ef;
+    transform: scale(1.05);
+  }
+  #controls {
+    margin-top: 30px;
+    display: flex;
+    gap: 20px;
+  }
+  button {
+    font-size: 30px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    background: #ff9bb6;
+    color: #fff;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  }
+  button:hover { background: #ff82a3; }
+  #pagination {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<div id="container">
+<h1>金山公主的考验（课文朗读版）</h1>
+
+<div id="content"></div>
+
+<div id="controls">
+  <button onclick="playAuto()">自动播放</button>
+  <button onclick="stopAuto()">停止播放</button>
+</div>
+
+<div id="pagination">
+  <button onclick="prevPage()">上一页</button>
+  <button onclick="nextPage()">下一页</button>
+</div>
+</div>
+
+<script>
+// === 故事内容 ===
+const textArray = [
+"在古代马来半岛，位于马六甲和柔佛交界处，有一座雄伟壮丽的山，名为金山（Gunung Ledang）。",
+"传说这座山上住着一位容貌绝美、法力高强的仙女，大家都称她为金山公主。",
+"当时，强大的马六甲苏丹马目沙（Sultan Mahmud Shah）听说了公主的美名，心生爱慕。",
+"他决定迎娶她作为王后。",
+"苏丹派出了由宰相率领的七位勇士组成的队伍。",
+"他们携带丰厚的聘礼，艰难地爬上了金山，向公主提亲。",
+"公主在山顶的宫殿接见了他们。",
+"她并没有直接拒绝，而是提出了七项不可能完成的聘礼要求。",
+"第一项：一盘装满金山上黄金和白银的首饰。",
+"第二项：七个装满眼泪的水罐，必须是处女的眼泪。",
+"第三项：七个装满槟榔汁的水罐。",
+"第四项：七个装满苏丹国王头发的水罐。",
+"第五项：七个装满苏丹指甲的水罐。",
+"第六项：一碗装满苏丹幼子血液的血。",
+"第七项：建一座连接金山到马六甲皇宫的金桥。",
+"七位勇士听完后大惊失色。",
+"他们明白这些要求是在考验苏丹的爱与牺牲。",
+"前五项和第七项虽然困难，但在苏丹强大的国力下或许可以实现。",
+"但第六项——苏丹亲生幼子的血——是最残酷最不可能接受的。",
+"勇士们带着公主的要求回去禀告苏丹。",
+"苏丹马目沙听完后深思良久。",
+"虽然极其渴望娶到公主，但第六项让他打消了念头。",
+"他意识到，公主真正想要的不是聘礼，而是考验他作为统治者的智慧、仁慈和人性。",
+"最终，公主没有下嫁苏丹。",
+"传说她至今仍住在金山上，守护着这片土地。",
+"苏丹马目沙后来因这次经历而变得更加贤明。"
+];
+
+let page = 0;
+const pageSize = 4;
+let autoIndex = 0;
+let autoPlayTimer = null;
+
+// === 渲染页面 ===
+function renderPage() {
+  const content = document.getElementById("content");
+  content.innerHTML = "";
+  autoIndex = 0;
+
+  const slice = textArray.slice(page * pageSize, (page + 1) * pageSize);
+  slice.forEach((sentence, idx) => {
+    const div = document.createElement("div");
+    div.className = "sentence";
+    div.textContent = sentence;
+    div.onclick = () => readSentence(div, sentence);
+    content.appendChild(div);
+
+    setTimeout(() => {
+      div.classList.add("show");
+    }, 120 * idx);
+  });
+}
+
+// === 点击朗读 ===
+function readSentence(div, sentence) {
+  document.querySelectorAll(".sentence").forEach(s => s.classList.remove("active"));
+  div.classList.add("active");
+
+  const utter = new SpeechSynthesisUtterance(sentence);
+  utter.lang = "zh-CN";
+  utter.volume = 1;
+  utter.rate = 1;
+  utter.pitch = 1;
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+// === 自动播放 ===
+function playAuto() {
+  stopAuto();
+  autoPlayTimer = setInterval(() => {
+    const items = document.querySelectorAll(".sentence");
+    if (autoIndex >= items.length) {
+      nextPage();
+      return;
+    }
+    readSentence(items[autoIndex], items[autoIndex].textContent);
+    autoIndex++;
+  }, 3000);
+}
+
+function stopAuto() {
+  clearInterval(autoPlayTimer);
+  autoPlayTimer = null;
+  autoIndex = 0;
+}
+
+// === 翻页 ===
+function nextPage() {
+  if ((page + 1) * pageSize < textArray.length) page++;
+  renderPage();
+
+// === 理解题 ===
+const questions = [
+  { q: "故事中的金山公主住在哪一座山上？", a: "住在马来半岛的金山（Gunung Ledang）。" },
+  { q: "向公主求婚的是谁？", a: "马六甲苏丹马目沙（Sultan Mahmud Shah），是一国之君。" },
+  { q: "苏丹派出了由多少位勇士组成的队伍？", a: "一共七位勇士，由宰相率领。" },
+  { q: "公主提出了多少项聘礼要求？", a: "一共七项要求。" },
+  { q: "最让苏丹无法接受的要求是哪一项？", a: "第六项：要苏丹亲生幼子的血。" },
+  { q: "公主真正想考验苏丹的是什么？", a: "智慧、仁慈与人性。" },
+  { q: "公主最后有没有答应苏丹？苏丹有什么改变？", a: "公主没有下嫁苏丹，而苏丹因此变得更加贤明。" }
+];
+
+function renderQA() {
+  const box = document.getElementById('qaContainer');
+  box.innerHTML = "";
+
+  questions.forEach((item, i) => {
+    let div = document.createElement('div');
+    div.className = 'qa-item';
+    div.innerHTML = `<div class='question'>${i+1}. ${item.q}</div><div class='answer'>${item.a}</div>`;
+
+    div.onclick = () => toggleQA(div, item.q);
+    box.appendChild(div);
+
+    setTimeout(() => div.classList.add('show'), 120 * i);
+  });
+}
+
+function toggleQA(div, sentence) {
+  const ans = div.querySelector('.answer');
+  ans.style.display = ans.style.display === 'block' ? 'none' : 'block';
+
+  const utter = new SpeechSynthesisUtterance(sentence);
+  utter.lang = "zh-CN";
+  utter.volume = 1;
+  speechSynthesis.speak(utter);
+}
+
+renderQA();
+}
+
+function prevPage() {
+  if (page > 0) page--;
+  renderPage();
+}
+
+renderPage();
+</script>
+
+<h2>理解题</h2>
+<div id="qaContainer"></div>
+
+<style>
+  .qa-item {
+    background: #fff7fb;
+    margin: 18px 0;
+    padding: 18px 22px;
+    border-radius: 18px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: 0.35s;
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  .qa-item.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .qa-item:hover {
+    background: #ffe3f2;
+  }
+  .answer {
+    display: none;
+    margin-top: 12px;
+    color: #444;
+    font-size: 26px;
+  }
+</style>
+
+</body>
+</html>
